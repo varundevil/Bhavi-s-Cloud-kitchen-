@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bhavi's Cloud — Fire, Spice &amp; Interactive Dining</title>
+
+  <!-- Google Fonts: Oswald (bold condensed display), Playfair Display (editorial italic quotes), Plus Jakarta Sans (crisp UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              DEFAULT: '#821013',
+              deep: '#5C090C',
+              dark: '#3D0608',
+              bright: '#A5171B'
+            },
+            espresso: {
+              DEFAULT: '#1B0808',
+              card: '#240C0C',
+              border: '#3C1919'
+            },
+            cream: {
+              DEFAULT: '#F5EFE6',
+              warm: '#EDE2D2',
+              platter: '#F3EBD9',
+              rim: '#DFD2BC'
+            },
+            gold: {
+              DEFAULT: '#F4CA4B',
+              bright: '#FFD966',
+              deep: '#C9971F'
+            },
+            walnut: {
+              DEFAULT: '#5E3219',
+              dark: '#3C1D0C',
+              light: '#824B29'
+            }
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CORE TOKENS & SMOOTH SCROLLING BASE
+       ========================================================================== */
+    :root {
+      --crimson: #821013;
+      --crimson-deep: #57080A;
+      --espresso: #1B0808;
+      --cream: #F5EFE6;
+      --platter: #F3EBD9;
+      --gold: #F4CA4B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--crimson);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--crimson);
+      overflow-x: clip;
+    }
+
+    /* Hide native cursor on desktop fine-pointer devices when custom cursor is active */
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-ready,
+      body.custom-cursor-ready a,
+      body.custom-cursor-ready button {
+        cursor: none !important;
+      }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1B0808;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #821013;
+      border-radius: 999px;
+      border: 2px solid #1B0808;
+    }
+
+    /* ==========================================================================
+       1. CUSTOM MAGNETIC POINTER (DESKTOP)
+       ========================================================================== */
+    #cursor-dot,
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, width, height, opacity;
+    }
+
+    #cursor-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(244, 202, 75, 0.8);
+      transform: translate3d(-100px, -100px, 0);
+      transition: opacity 0.2s ease, transform 0.08s ease;
+    }
+
+    #cursor-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(244, 202, 75, 0.72);
+      background: rgba(27, 8, 8, 0.18);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      transform: translate3d(-100px, -100px, 0);
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  opacity 0.2s ease;
+    }
+
+    #cursor-ring.is-labeled {
+      width: 74px;
+      height: 74px;
+      background: rgba(27, 8, 8, 0.88);
+      border-color: var(--gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    #cursor-ring.is-pointer {
+      width: 48px;
+      height: 48px;
+      background: rgba(244, 202, 75, 0.14);
+      border-color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       2. CINEMATIC INTRO SPLASH (+2s EXTENDED LOGO HOLD + RISING EMBERS)
+       ========================================================================== */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: radial-gradient(circle at 50% 45%, #4A090C 0%, #1C0506 58%, #0E0203 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+    }
+
+    #intro-splash.is-leaving {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ember {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #FFD966 0%, #F97316 55%, transparent 100%);
+      opacity: 0;
+      animation: emberRise linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes emberRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.6);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-105vh) translateX(var(--drift, 24px)) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .intro-logo-wrap {
+      animation: introLogoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes introLogoPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.84) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .steam-line {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: steamFloat 2.1s ease-in-out infinite;
+    }
+
+    @keyframes steamFloat {
+      0% {
+        stroke-dashoffset: 28;
+        opacity: 0.15;
+        transform: translateY(2px);
+      }
+      50% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+        transform: translateY(-2px);
+      }
+      100% {
+        stroke-dashoffset: -28;
+        opacity: 0.15;
+        transform: translateY(-4px);
+      }
+    }
+
+    #intro-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #C9971F, #F4CA4B, #FFF0B3);
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(244, 202, 75, 0.75);
+      transition: width 0.08s linear;
+    }
+
+    /* ==========================================================================
+       3. HERO STICKY SCROLL-DRIVEN ZOOMING ROUND MENU TABLE (EXACT VIDEO MOTION)
+       ========================================================================== */
+    #hero-track {
+      position: relative;
+      /* 600vh gives smooth, cinematic scroll distance across Overview + 6 dishes on both desktop & mobile */
+      height: 600vh;
+      background: radial-gradient(circle at 65% 45%, #9B1519 0%, #7C0D10 55%, #550709 100%);
+    }
+
+    #hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      touch-action: pan-y; /* Allow vertical page scroll while we capture horizontal swipes */
+    }
+
+    /* Subtle crimson architectural rings behind the platter */
+    .hero-bg-ring {
+      position: absolute;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 202, 75, 0.08);
+      pointer-events: none;
+    }
+
+    /* The giant transforming platter container (GPU-driven translate3d + scale) */
+    #platter-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      z-index: 10;
+      will-change: transform;
+      transform-origin: 0 0;
+    }
+
+    /* Realistic Ceramic / Ivory Lazy Susan Turntable */
+    #platter-wheel {
+      position: absolute;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 32%, #FCF8F0 0%, #F2E8D5 48%, #E2D4BC 84%, #CFC0A4 100%);
+      box-shadow:
+        0 35px 80px rgba(20, 2, 3, 0.58),
+        0 10px 25px rgba(20, 2, 3, 0.35),
+        inset 0 4px 12px rgba(255, 255, 255, 0.9),
+        inset 0 -8px 18px rgba(102, 74, 42, 0.22);
+      will-change: transform;
+      user-select: none;
+    }
+
+    /* Inner decorative porcelain bevel rings */
+    .platter-bevel-outer {
+      position: absolute;
+      inset: 3.2%;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(130, 16, 19, 0.18);
+      pointer-events: none;
+    }
+
+    .platter-bevel-inner {
+      position: absolute;
+      inset: 26%;
+      border-radius: 50%;
+      border: 1px solid rgba(130, 16, 19, 0.14);
+      background: radial-gradient(circle, rgba(255, 252, 245, 0.55) 0%, rgba(226, 212, 188, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .platter-center-medallion {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22%;
+      height: 22%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFFBF2 0%, #E7D9C1 100%);
+      border: 2px solid rgba(130, 16, 19, 0.16);
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.9), 0 6px 16px rgba(80, 45, 20, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Individual Ceramic Dish Plate mounted on the wheel */
+    .dish-slot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .dish-plate {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 6%;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EFE6D6 55%, #D6C7AF 100%);
+      box-shadow:
+        0 14px 28px rgba(38, 12, 8, 0.36),
+        0 4px 10px rgba(38, 12, 8, 0.22),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      transition: box-shadow 0.4s ease, filter 0.4s ease;
+      position: relative;
+      will-change: transform;
+    }
+
+    .dish-slot.is-active .dish-plate {
+      box-shadow:
+        0 26px 52px rgba(24, 4, 4, 0.56),
+        0 0 0 3px rgba(244, 202, 75, 0.85),
+        0 0 34px rgba(244, 202, 75, 0.35),
+        inset 0 3px 6px rgba(255, 255, 255, 1);
+    }
+
+    .dish-photo-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #2C0E0E;
+      position: relative;
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .dish-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Active 12 o'clock golden pointer indicator above the zoomed spotlight plate */
+    #spotlight-pointer {
+      position: fixed;
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Smooth editorial text transitions */
+    .dish-text-swap {
+      transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dish-text-swap.is-swapping {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    /* ==========================================================================
+       4. INFINITE MARQUEE RIBBON
+       ========================================================================== */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       5. "SET YOUR OWN TABLE" — REALISTIC ROUND WOODEN TABLE & PLATE DROP PHYSICS
+       ========================================================================== */
+    .wood-table-outer {
+      position: relative;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at 46% 44%,
+          rgba(255, 214, 170, 0.05) 0px,
+          rgba(255, 214, 170, 0.05) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        radial-gradient(circle at 32% 28%, #8B532F 0%, #633418 46%, #45210D 82%, #2D1306 100%);
+      box-shadow:
+        0 28px 58px rgba(45, 19, 6, 0.34),
+        0 10px 22px rgba(45, 19, 6, 0.24),
+        inset 0 4px 10px rgba(255, 215, 170, 0.28),
+        inset 0 -10px 22px rgba(20, 6, 0, 0.55);
+    }
+
+    .wood-table-rim {
+      position: absolute;
+      inset: 3.5%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(244, 202, 75, 0.24);
+      pointer-events: none;
+    }
+
+    .wood-table-runner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44%;
+      height: 44%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 239, 230, 0.14) 0%, rgba(245, 239, 230, 0.04) 70%, transparent 100%);
+      border: 1px dashed rgba(244, 202, 75, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Animated plates placed dynamically onto the wooden dining table */
+    .table-placed-plate {
+      position: absolute;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EFE5D5 65%, #D3C3AA 100%);
+      box-shadow:
+        0 12px 24px rgba(24, 8, 2, 0.52),
+        0 3px 8px rgba(24, 8, 2, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+      transition:
+        left 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        width 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+        height 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.32s ease;
+    }
+
+    .table-placed-plate.is-visible {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    .table-placed-plate.is-removing {
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+    }
+
+    /* Subtle serrated receipt edge */
+    .receipt-card {
+      position: relative;
+      background: #FFFFFF;
+      box-shadow: 0 20px 45px rgba(72, 22, 16, 0.12), 0 4px 12px rgba(72, 22, 16, 0.06);
+    }
+
+    /* ==========================================================================
+       6. BEFORE / AFTER HYGIENE COMPARISON SLIDER (ZERO OVERLAP GUARANTEED)
+       ========================================================================== */
+    .compare-container {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .compare-after-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #FFFFFF;
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       7. MAP LOCATION PULSE POINTER ANIMATION
+       ========================================================================== */
+    @keyframes mapPulseRing {
+      0% {
+        transform: translate(-50%, -50%) scale(0.55);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    .map-pulse-1 {
+      animation: mapPulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .map-pulse-2 {
+      animation: mapPulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) 1.1s infinite;
+    }
+
+    @keyframes pinBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .map-pin-float {
+      animation: pinBounce 2.2s ease-in-out infinite;
+    }
+
+    /* Ensure sticky navbar never obscures anchored sections */
+    section[id] {
+      scroll-margin-top: 92px;
+    }
+  </style>
+</head>
+<body class="bg-crimson text-white antialiased selection:bg-gold selection:text-espresso">
+
+  <!-- =========================================================================
+       CUSTOM MAGNETIC POINTER (DESKTOP ONLY)
+       ========================================================================= -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"><span id="cursor-label"></span></div>
+
+  <!-- =========================================================================
+       1. CINEMATIC LOGO INTRO SPLASH (+2s EXTENDED HOLD)
+       ========================================================================= -->
+  <div id="intro-splash" role="dialog" aria-label="Welcome to Bhavi's Cloud">
+    <!-- Floating rising fire embers injected via JS -->
+    <div id="ember-field" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Subtle golden radial glow behind logo -->
+    <div class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
+
+    <div class="intro-logo-wrap relative z-10 flex flex-col items-center text-center px-6">
+      <!-- Custom Bhavi's Cloud Steaming Cloche SVG Emblem -->
+      <div class="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-espresso/90 border border-gold/40 shadow-[0_0_55px_rgba(244,202,75,0.28)] flex items-center justify-center mb-6">
+        <svg viewBox="0 0 80 80" class="w-20 h-20 sm:w-24 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Animated Steam Wisps -->
+          <path class="steam-line" d="M31 24C31 19 34 19 34 14" stroke="#F4CA4B" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="steam-line" style="animation-delay:0.35s" d="M40 22C40 16 43 16 43 11" stroke="#FFD966" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="steam-line" style="animation-delay:0.7s" d="M49 24C49 19 52 19 52 14" stroke="#F4CA4B" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Cloud-Cloche Silhouette -->
+          <path d="M21 52H59C64.2 52 67.5 48.2 66.8 43.3C66.2 39 62.6 36.2 58.5 36.1C56.8 29.8 50.9 25.5 44 25.5C36.6 25.5 30.4 30.6 29.1 37.5C24.2 37.9 20.4 41.9 20.5 46.8C20.6 49.8 20.8 52 21 52Z" fill="#821013" stroke="#F4CA4B" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Warm golden flame-drumstick core -->
+          <circle cx="43" cy="42" r="6.5" fill="#F4CA4B"/>
+          <path d="M48 40L56 36.5" stroke="#FFF4D1" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="57.5" cy="35.8" r="2.2" fill="#FFF4D1"/>
+          <!-- Platter Base -->
+          <path d="M16 57.5H64" stroke="#F4CA4B" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="font-sans text-[11px] sm:text-xs tracking-[0.34em] uppercase text-gold/90 font-semibold mb-2">
+        Bengaluru Cloud Kitchen &amp; Dining
+      </p>
+      <h1 class="font-display text-5xl sm:text-7xl font-bold tracking-wider uppercase leading-none">
+        <span class="text-white">BHAVI'S</span>
+        <span class="text-gold ml-2">CLOUD</span>
+      </h1>
+      <p class="font-serif italic text-cream/85 text-base sm:text-xl mt-3 max-w-md">
+        “Crafted with Fire, Saffron &amp; Honest Spice.”
+      </p>
+
+      <!-- Smooth golden loading progress bar -->
+      <div class="w-48 sm:w-64 h-1.5 bg-white/10 rounded-full overflow-hidden mt-8 border border-white/10">
+        <div id="intro-progress-bar"></div>
+      </div>
+      <p class="text-[10px] tracking-[0.26em] uppercase text-white/50 mt-3">
+        Igniting The Table
+      </p>
+    </div>
+
+    <!-- Subtle Skip Intro button -->
+    <button
+      id="skip-intro-btn"
+      type="button"
+      data-cursor="SKIP"
+      class="absolute bottom-6 right-6 z-20 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold tracking-widest uppercase text-cream transition"
+    >
+      Skip Intro →
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       2. FLOATING STICKY PILL NAVBAR
+       ========================================================================= -->
+  <header class="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <nav class="pointer-events-auto max-w-5xl mx-auto rounded-full bg-espresso/90 backdrop-blur-md border border-gold/25 shadow-[0_14px_35px_rgba(0,0,0,0.45)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#hero-track" data-cursor="TOP" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-crimson-deep border border-gold/40 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+          <svg viewBox="0 0 80 80" class="w-6 h-6 sm:w-7 sm:h-7" fill="none" aria-hidden="true">
+            <path d="M32 23V16M40 21V13M48 23V16" stroke="#F4CA4B" stroke-width="3" stroke-linecap="round"/>
+            <path d="M21 52H59C64.2 52 67.5 48.2 66.8 43.3C66.2 39 62.6 36.2 58.5 36.1C56.8 29.8 50.9 25.5 44 25.5C36.6 25.5 30.4 30.6 29.1 37.5C24.2 37.9 20.4 41.9 20.5 46.8C20.6 49.8 20.8 52 21 52Z" fill="#821013" stroke="#F4CA4B" stroke-width="3"/>
+            <circle cx="43" cy="42" r="6" fill="#F4CA4B"/>
+            <path d="M17 58H63" stroke="#F4CA4B" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="font-display text-lg sm:text-xl font-bold tracking-wider uppercase leading-none">
+          <span class="text-white">BHAVI'S</span>
+          <span class="text-gold ml-1">CLOUD</span>
+        </span>
+      </a>
+
+      <!-- Desktop Center Nav Links -->
+      <div class="hidden md:flex items-center gap-6 text-xs font-semibold tracking-[0.16em] uppercase text-cream/80">
+        <a href="#hero-track" class="hover:text-gold transition">Menu Wheel</a>
+        <a href="#set-your-table" class="hover:text-gold transition">Set Your Table</a>
+        <a href="#hygiene-section" class="hover:text-gold transition">Hygiene &amp; FSSAI</a>
+        <a href="#visit-section" class="hover:text-gold transition">Visit Us</a>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Quick Jump to Set Your Table + Live Cart Count -->
+        <a
+          href="#set-your-table"
+          data-cursor="TABLE"
+          class="relative flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold tracking-wider uppercase text-cream transition"
+          aria-label="Go to Set Your Table"
+        >
+          <span class="text-sm leading-none" aria-hidden="true">🔥</span>
+          <span class="hidden sm:inline">Table</span>
+          <span id="nav-cart-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-gold text-espresso text-[11px] font-extrabold items-center justify-center">0</span>
+        </a>
+
+        <!-- Direct Call Button -->
+        <a
+          href="tel:+918147299429"
+          data-cursor="CALL"
+          aria-label="Call Bhavi's Cloud"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gold hover:bg-gold-bright text-espresso flex items-center justify-center shadow-md hover:scale-105 transition"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       3. HERO SECTION — EXACT VIDEO SCROLL/SWIPE ZOOMING ROUND MENU TABLE
+       ========================================================================= -->
+  <section id="hero-track" aria-label="Interactive Rotating Menu Table">
+    <div id="hero-sticky">
+      <!-- Subtle decorative background circles -->
+      <div class="hero-bg-ring w-[520px] h-[520px] -top-24 -left-24"></div>
+      <div class="hero-bg-ring w-[780px] h-[780px] -bottom-48 -right-32"></div>
+
+      <!-- =====================================================================
+           TOP / LEFT EDITORIAL TEXT PANEL
+           - At Overview (Scroll 0%): Shows clean Welcome Prompt
+           - At Spotlight (Scroll 14%–100%): Cross-fades smoothly to Active Dish
+           ===================================================================== -->
+      <div class="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-[74px] sm:pt-[86px] lg:pt-[108px] pointer-events-none flex-1 flex flex-col justify-start lg:justify-center">
+        <div class="w-full lg:w-[43%] xl:w-[40%] pointer-events-auto">
+
+          <!-- STAGE 0: OVERVIEW PROMPT (Visible before zooming into Dish 01) -->
+          <div id="hero-overview-copy" class="transition-all duration-300 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-espresso/70 border border-gold/35 text-gold text-[10px] sm:text-xs font-bold tracking-[0.22em] uppercase mb-3 sm:mb-4 shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+              Scroll or Swipe The Round Menu Table
+            </div>
+            <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold uppercase tracking-tight leading-[0.95] text-white drop-shadow">
+              ROYAL FIRE.<br/>
+              <span class="text-gold">SERVED FRESH.</span>
+            </h2>
+            <p class="hidden sm:block font-serif italic text-cream/85 text-base lg:text-lg mt-3 max-w-md mx-auto lg:mx-0">
+              Six signature slow-cooked &amp; charcoal-kissed creations spinning straight from our Bengaluru kitchen.
+            </p>
+            <div class="mt-4 lg:mt-6 flex items-center justify-center lg:justify-start gap-3">
+              <button
+                type="button"
+                id="hero-start-spin-btn"
+                data-cursor="EXPLORE"
+                class="px-5 py-2.5 rounded-full bg-gold hover:bg-gold-bright text-espresso font-display font-bold tracking-wider uppercase text-sm shadow-lg hover:scale-[1.03] active:scale-95 transition"
+              >
+                Explore Dishes ↓
+              </button>
+              <a
+                href="#set-your-table"
+                class="px-4 py-2.5 rounded-full bg-espresso/60 hover:bg-espresso/85 border border-white/20 text-cream font-semibold text-xs tracking-widest uppercase transition"
+              >
+                Build Table
+              </a>
+            </div>
+          </div>
+
+          <!-- STAGE 1..6: ACTIVE ZOOMED DISH SPOTLIGHT INFO -->
+          <div id="hero-dish-copy" class="hidden opacity-0 transition-opacity duration-300 text-left">
+            <div class="flex items-center gap-2.5 mb-1.5 sm:mb-2">
+              <span id="hero-dish-index" class="font-display text-sm sm:text-base font-bold tracking-[0.2em] text-gold">01 / 06</span>
+              <span id="hero-dish-badge" class="px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-cream">SIGNATURE</span>
+            </div>
+
+            <div id="hero-dish-text-wrap" class="dish-text-swap">
+              <h2 id="hero-dish-title" class="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-[68px] font-bold uppercase tracking-tight leading-[0.94] text-gold drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
+                CHICKEN BIRYANI
+              </h2>
+              <div class="w-16 sm:w-20 h-1 bg-gold/90 rounded-full my-2.5 sm:my-3.5"></div>
+              <p id="hero-dish-quote" class="font-serif italic text-cream/90 text-sm sm:text-base lg:text-lg leading-snug max-w-md">
+                “Slow-sealed in saffron steam — every grain tells a royal story.”
+              </p>
+            </div>
+
+            <!-- Price + Add to Table / Live Quantity Stepper -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-3.5 sm:mt-5">
+              <div id="hero-dish-price" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white text-crimson font-display font-bold text-lg sm:text-xl tracking-wide shadow-lg">
+                ₹299
+              </div>
+              <div id="hero-dish-cta-slot">
+                <!-- Dynamically rendered Add / Quantity Stepper -->
+              </div>
+            </div>
+
+            <!-- Controls: Prev / Next + 6 Dish Progress Dots -->
+            <div class="flex items-center gap-2.5 sm:gap-3 mt-3.5 sm:mt-6">
+              <button
+                type="button"
+                id="hero-prev-btn"
+                data-cursor="PREV"
+                aria-label="Previous dish"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center text-white transition active:scale-90"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button
+                type="button"
+                id="hero-next-btn"
+                data-cursor="NEXT"
+                aria-label="Next dish"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center text-white transition active:scale-90"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+
+              <!-- Progress Pill Indicators -->
+              <div id="hero-dots" class="flex items-center gap-1.5 ml-1"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           THE GIANT ZOOMING & ROTATING PORCELAIN MENU TURNTABLE
+           ===================================================================== -->
+      <div id="platter-stage" data-cursor="SPIN">
+        <div id="platter-wheel">
+          <div class="platter-bevel-outer"></div>
+          <div class="platter-bevel-inner"></div>
+
+          <!-- Curved Typography along the giant porcelain rim (rotates with the platter just like the video!) -->
+          <svg viewBox="0 0 400 400" class="absolute inset-0 w-full h-full pointer-events-none select-none" aria-hidden="true">
+            <defs>
+              <path id="rimTextCircle" d="M 200, 200 m -108, 0 a 108,108 0 1,1 216,0 a 108,108 0 1,1 -216,0" />
+            </defs>
+            <text fill="#821013" fill-opacity="0.34" font-family="Oswald, sans-serif" font-size="13" font-weight="600" letter-spacing="4.6">
+              <textPath href="#rimTextCircle" startOffset="0%">
+                BY THE FIRE • CRAFTED AT BHAVI'S CLOUD • SMOKE &amp; SPICE • ROYAL TASTE •
+              </textPath>
+            </text>
+          </svg>
+
+          <!-- Center Recessed Emblem Medallion -->
+          <div class="platter-center-medallion">
+            <svg viewBox="0 0 80 80" class="w-3/5 h-3/5 opacity-80" fill="none" aria-hidden="true">
+              <path d="M32 23V16M40 21V13M48 23V16" stroke="#821013" stroke-width="3" stroke-linecap="round"/>
+              <path d="M21 52H59C64.2 52 67.5 48.2 66.8 43.3C66.2 39 62.6 36.2 58.5 36.1C56.8 29.8 50.9 25.5 44 25.5C36.6 25.5 30.4 30.6 29.1 37.5C24.2 37.9 20.4 41.9 20.5 46.8C20.6 49.8 20.8 52 21 52Z" fill="#821013" fill-opacity="0.16" stroke="#821013" stroke-width="2.8"/>
+              <circle cx="43" cy="42" r="6" fill="#C9971F"/>
+              <path d="M17 58H63" stroke="#821013" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- 6 Dish Plates Injected via JavaScript -->
+          <div id="platter-dishes-layer" class="absolute inset-0"></div>
+        </div>
+      </div>
+
+      <!-- Active 12 o'clock Golden Pointer Indicator (fades in when zoomed) -->
+      <div id="spotlight-pointer" aria-hidden="true">
+        <div class="flex flex-col items-center">
+          <span class="px-2.5 py-0.5 rounded-full bg-espresso/90 border border-gold/60 text-gold font-display text-[10px] tracking-[0.2em] uppercase shadow-lg">
+            ON SPOTLIGHT
+          </span>
+          <svg class="w-4 h-4 text-gold -mt-0.5 drop-shadow" viewBox="0 0 16 12" fill="currentColor">
+            <path d="M8 12L0 0h16L8 12z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom Action Pill + Infinite Ticker Ribbon -->
+      <div class="relative z-20 w-full pointer-events-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 pb-2.5 flex items-center justify-between">
+          <div class="hidden sm:flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-cream/70">
+            <span class="w-5 h-5 rounded-full border border-gold/50 flex items-center justify-center text-gold text-[10px]">↕</span>
+            <span>Scroll or Swipe to Spin</span>
+          </div>
+          <a
+            href="#set-your-table"
+            data-cursor="TABLE ↓"
+            class="pointer-events-auto ml-auto px-4 py-2 rounded-full bg-espresso/85 hover:bg-espresso border border-gold/30 text-cream text-[11px] font-bold tracking-[0.16em] uppercase shadow-lg transition hover:border-gold"
+          >
+            Skip to Set Your Table ↓
+          </a>
+        </div>
+
+        <!-- Smooth Infinite Marquee Ticker -->
+        <div class="w-full bg-espresso/90 border-t border-gold/25 py-2.5 overflow-hidden">
+          <div class="marquee-track font-display text-xs sm:text-sm tracking-[0.24em] uppercase text-cream/90">
+            <span class="mx-6">DUM BIRYANI</span><span class="text-gold">★</span>
+            <span class="mx-6">CHARCOAL TANDOOR</span><span class="text-gold">★</span>
+            <span class="mx-6">CLOUD KITCHEN</span><span class="text-gold">★</span>
+            <span class="mx-6">SMOKY WINGS</span><span class="text-gold">★</span>
+            <span class="mx-6">ROYAL SHAWARMA</span><span class="text-gold">★</span>
+            <span class="mx-6">FRESH DAILY</span><span class="text-gold">★</span>
+            <!-- Duplicate set for seamless loop -->
+            <span class="mx-6">DUM BIRYANI</span><span class="text-gold">★</span>
+            <span class="mx-6">CHARCOAL TANDOOR</span><span class="text-gold">★</span>
+            <span class="mx-6">CLOUD KITCHEN</span><span class="text-gold">★</span>
+            <span class="mx-6">SMOKY WINGS</span><span class="text-gold">★</span>
+            <span class="mx-6">ROYAL SHAWARMA</span><span class="text-gold">★</span>
+            <span class="mx-6">FRESH DAILY</span><span class="text-gold">★</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       4. "SET YOUR OWN TABLE" — EXACT VIDEO INTERACTIVE WOODEN TABLE BUILDER
+       ========================================================================= -->
+  <section id="set-your-table" class="relative bg-cream text-espresso pb-28 lg:pb-24">
+    <!-- Top Crimson Accent Strip (Matches Video 00:11) -->
+    <div class="w-full bg-crimson py-3 overflow-hidden border-b-2 border-gold/40">
+      <div class="marquee-track font-display text-xs sm:text-sm tracking-[0.26em] uppercase text-cream">
+        <span class="mx-6">CHOOSE YOUR DISHES</span><span class="text-gold">•</span>
+        <span class="mx-6">SET YOUR OWN TABLE</span><span class="text-gold">•</span>
+        <span class="mx-6">FRESH FROM BHAVI'S CLOUD</span><span class="text-gold">•</span>
+        <span class="mx-6">TAP TO PLACE ON TABLE</span><span class="text-gold">•</span>
+        <span class="mx-6">CHOOSE YOUR DISHES</span><span class="text-gold">•</span>
+        <span class="mx-6">SET YOUR OWN TABLE</span><span class="text-gold">•</span>
+        <span class="mx-6">FRESH FROM BHAVI'S CLOUD</span><span class="text-gold">•</span>
+        <span class="mx-6">TAP TO PLACE ON TABLE</span><span class="text-gold">•</span>
+      </div>
+    </div>
+
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 lg:pt-16">
+      <!-- Mobile Section Header -->
+      <div class="lg:hidden text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-crimson/10 text-crimson font-bold text-[10px] tracking-[0.2em] uppercase mb-2">
+          Interactive Table Builder
+        </span>
+        <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-crimson leading-none">
+          SET YOUR OWN TABLE
+        </h2>
+        <p class="text-espresso/70 text-xs sm:text-sm mt-1.5">
+          Tap dishes below and watch your plates arrive on the wooden table.
+        </p>
+      </div>
+
+      <!-- 3-Column Bento Grid on Desktop (Sticky Round Wooden Table | Menu List | Sticky Receipt Card) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+
+        <!-- ===================================================================
+             COLUMN 1: LIVE ROUND WOODEN DINING TABLE (Sticky on Desktop & Compact Sticky on Mobile)
+             =================================================================== -->
+        <div class="lg:col-span-4 lg:sticky lg:top-24 z-20 flex flex-col items-center">
+          <div class="w-full max-w-[260px] sm:max-w-[310px] lg:max-w-[380px] aspect-square relative mx-auto">
+            <div id="wooden-table" class="wood-table-outer w-full h-full">
+              <div class="wood-table-rim"></div>
+              <div class="wood-table-runner">
+                <div id="table-empty-hint" class="text-center px-4 transition-opacity duration-300">
+                  <div class="text-2xl sm:text-3xl mb-1 opacity-75">🍽️</div>
+                  <p class="font-display text-[11px] sm:text-xs tracking-[0.18em] uppercase text-cream/75 leading-tight">
+                    Tap + To Place<br/>Your First Plate
+                  </p>
+                </div>
+              </div>
+              <!-- Dynamic food plates placed here via JS -->
+              <div id="wooden-table-plates" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <!-- Table Status Pill -->
+          <div class="mt-4 flex items-center gap-2 px-4 py-1.5 rounded-full bg-espresso/5 border border-espresso/10 text-xs font-semibold text-espresso/80">
+            <span class="w-2 h-2 rounded-full bg-crimson"></span>
+            <span id="table-plate-status">Your table is ready — add dishes</span>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             COLUMN 2: MENU CATALOG LIST (Center on Desktop, Grid/List on Mobile)
+             =================================================================== -->
+        <div class="lg:col-span-5">
+          <!-- Desktop Title -->
+          <div class="hidden lg:block mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-crimson/10 text-crimson font-bold text-[11px] tracking-[0.22em] uppercase mb-2">
+              Interactive Table Builder
+            </span>
+            <h2 class="font-display text-5xl xl:text-6xl font-bold uppercase tracking-tight text-crimson leading-[0.94]">
+              SET YOUR OWN<br/>TABLE
+            </h2>
+            <p class="text-espresso/70 text-sm mt-2">
+              Build your custom feast — every dish you add drops live onto your round dining table.
+            </p>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="menu-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar">
+            <button type="button" data-cat="ALL" class="cat-tab active px-4 py-2 rounded-full bg-crimson text-white font-display text-xs tracking-[0.16em] uppercase shrink-0 transition">All Dishes</button>
+            <button type="button" data-cat="SIGNATURE" class="cat-tab px-4 py-2 rounded-full bg-white text-espresso/80 border border-espresso/15 hover:border-crimson font-display text-xs tracking-[0.16em] uppercase shrink-0 transition">Signature</button>
+            <button type="button" data-cat="GRILL" class="cat-tab px-4 py-2 rounded-full bg-white text-espresso/80 border border-espresso/15 hover:border-crimson font-display text-xs tracking-[0.16em] uppercase shrink-0 transition">Grills &amp; Wings</button>
+            <button type="button" data-cat="SIDES" class="cat-tab px-4 py-2 rounded-full bg-white text-espresso/80 border border-espresso/15 hover:border-crimson font-display text-xs tracking-[0.16em] uppercase shrink-0 transition">Breads &amp; Sweets</button>
+          </div>
+
+          <!-- Interactive Dish Rows (Rendered by JS) -->
+          <div id="table-menu-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             COLUMN 3: STICKY "YOUR TABLE" RECEIPT & WHATSAPP ORDER BUTTON
+             STRICT RULE: NO WHATSAPP PHONE NUMBER VISIBLE ANYWHERE IN THIS SECTION!
+             =================================================================== -->
+        <div id="order-receipt-panel" class="lg:col-span-3 lg:sticky lg:top-24">
+          <div class="receipt-card rounded-3xl overflow-hidden border border-espresso/10">
+            <!-- Receipt Crimson Header -->
+            <div class="bg-crimson px-5 py-4 flex items-center justify-between text-white">
+              <div>
+                <p class="text-[10px] tracking-[0.22em] uppercase text-gold font-bold">Order Summary</p>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-wide leading-tight">YOUR TABLE</h3>
+              </div>
+              <span id="receipt-count-pill" class="px-3 py-1 rounded-full bg-espresso/40 border border-gold/40 text-gold font-display text-xs tracking-wider">
+                0 ITEMS
+              </span>
+            </div>
+
+            <!-- Selected Items List -->
+            <div class="p-5">
+              <div id="receipt-items-list" class="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Subtotal / Grand Total -->
+              <div class="border-t-2 border-dashed border-espresso/15 mt-4 pt-3.5 flex items-baseline justify-between">
+                <span class="font-display text-sm tracking-[0.16em] uppercase text-espresso/65">Table Total</span>
+                <span id="receipt-total-price" class="font-display text-3xl font-bold text-crimson">₹0</span>
+              </div>
+
+              <!-- Optional Order Preferences (Compact) -->
+              <div class="mt-4 space-y-2.5 pt-3 border-t border-espresso/10">
+                <input
+                  id="order-name"
+                  type="text"
+                  placeholder="Your Name (optional)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream/70 border border-espresso/15 text-xs sm:text-sm text-espresso placeholder:text-espresso/45 focus:outline-none focus:border-crimson transition"
+                />
+                <input
+                  id="order-address"
+                  type="text"
+                  placeholder="Delivery Area / Landmark (optional)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream/70 border border-espresso/15 text-xs sm:text-sm text-espresso placeholder:text-espresso/45 focus:outline-none focus:border-crimson transition"
+                />
+
+                <!-- Spice Selector -->
+                <div>
+                  <label class="block text-[10px] font-bold tracking-[0.18em] uppercase text-espresso/60 mb-1.5">Spice Preference</label>
+                  <div class="grid grid-cols-3 gap-1.5" id="spice-selector">
+                    <button type="button" data-spice="Mild" class="spice-btn py-1.5 rounded-lg text-xs font-bold border border-espresso/15 text-espresso/75 bg-cream/50 transition">Mild</button>
+                    <button type="button" data-spice="Medium" class="spice-btn active py-1.5 rounded-lg text-xs font-bold border border-crimson bg-crimson text-white transition">Medium</button>
+                    <button type="button" data-spice="Fiery" class="spice-btn py-1.5 rounded-lg text-xs font-bold border border-espresso/15 text-espresso/75 bg-cream/50 transition">Fiery 🔥</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DIRECT NATIVE WHATSAPP ORDER REDIRECT BUTTON (NO PHONE NUMBER SHOWN) -->
+              <a
+                id="whatsappOrderLink"
+                href="https://wa.me/918147299429?text=Hi%20Bhavi%27s%20Cloud!%20I%27d%20like%20to%20place%20an%20order."
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="ORDER ↗"
+                class="mt-5 w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-espresso font-extrabold text-sm tracking-wide shadow-[0_12px_24px_rgba(37,211,102,0.34)] hover:scale-[1.02] active:scale-[0.98] transition"
+              >
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.94.55 3.76 1.51 5.3L2 22l4.84-1.48A9.96 9.96 0 0012.03 22C17.56 22 22 17.52 22 12S17.56 2 12.03 2zm5.8 14.12c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.3.15.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.08.13.08.73-.17 1.41z"/>
+                </svg>
+                <span>Send Order Through WhatsApp</span>
+              </a>
+
+              <p class="text-[11px] text-center text-espresso/55 mt-2.5">
+                Instant kitchen confirmation • Freshly cooked on order
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Sticky Bottom Order Dock (Matches Video 00:12–00:18 Mobile Bar, No Phone Number Visible) -->
+    <div id="mobile-order-dock" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-2xl bg-espresso/95 backdrop-blur-md border border-gold/35 shadow-[0_14px_35px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-3 transition-transform duration-300 translate-y-28">
+      <a href="#order-receipt-panel" class="flex flex-col">
+        <span id="mobile-dock-count" class="text-[10px] font-bold tracking-[0.18em] uppercase text-gold">0 DISHES ON TABLE</span>
+        <span id="mobile-dock-total" class="font-display text-2xl font-bold text-white leading-none">₹0</span>
+      </a>
+      <a
+        id="mobileWhatsappOrderLink"
+        href="https://wa.me/918147299429?text=Hi%20Bhavi%27s%20Cloud!%20I%27d%20like%20to%20place%20an%20order."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex-1 max-w-[235px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-gold hover:bg-gold-bright text-espresso font-extrabold text-xs tracking-wide shadow-lg"
+      >
+        <span>Send Order Through WhatsApp</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. HYGIENE, HONEST INGREDIENTS & FSSAI LICENCE SECTION
+          (STRICT FIX: ZERO OVERLAPPING LABELS ON ANY SCREEN OR SLIDER POSITION)
+       ========================================================================= -->
+  <section id="hygiene-section" class="relative bg-cream-warm text-espresso py-16 sm:py-24 px-4 sm:px-6 lg:px-10">
+    <div class="max-w-6xl mx-auto">
+      <!-- Dark Editorial Banner Header (Matches Video 00:18–00:20) -->
+      <div class="rounded-3xl bg-espresso text-white p-6 sm:p-10 mb-10 border border-gold/25 shadow-xl flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <span class="inline-block text-[11px] font-bold tracking-[0.26em] uppercase text-gold mb-2">
+            Kitchen Transparency &amp; Certification
+          </span>
+          <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[0.95]">
+            CLEAN FLAVOURS, <span class="text-gold">FIERCE FIRE.</span><br/>
+            HONEST INGREDIENTS.
+          </h2>
+        </div>
+        <p class="text-cream/75 text-sm sm:text-base max-w-md leading-relaxed">
+          Slide across to compare our daily farm-fresh raw sourcing with our sealed, flame-finished hygienic kitchen prep.
+        </p>
+      </div>
+
+      <!-- Interactive Before / After Comparison Slider (Non-overlapping opposite corners!) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-7">
+          <div
+            id="hygiene-compare"
+            data-cursor="DRAG"
+            class="compare-container w-full aspect-[4/3] sm:aspect-[16/11] rounded-3xl border-4 border-white shadow-2xl bg-espresso"
+          >
+            <!-- BEFORE LAYER (LEFT: Raw Farm-Fresh Sourcing) -->
+            <img
+              src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80"
+              alt="Farm-fresh kitchen sourcing and clean prep"
+              class="w-full h-full object-cover select-none pointer-events-none"
+              onerror="this.src='https://placehold.co/900x650/3D0608/F4CA4B?text=Farm+Fresh+Sourcing'"
+            />
+
+            <!-- AFTER LAYER (RIGHT: Sealed Hygienic Flame-Finished Prep) -->
+            <div id="compare-after-layer" class="compare-after-layer">
+              <img
+                src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=80"
+                alt="Flame-grilled sealed hygienic prep"
+                class="w-full h-full object-cover select-none pointer-events-none"
+                onerror="this.src='https://placehold.co/900x650/1B0808/F4CA4B?text=Sealed+Hygienic+Prep'"
+              />
+            </div>
+
+            <!-- NON-OVERLAPPING BADGE 1: BOTTOM-LEFT (Guaranteed clear of top-right badge!) -->
+            <div
+              id="badge-before"
+              class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-crimson/95 border border-white/25 text-white font-display text-[10px] sm:text-xs tracking-[0.16em] uppercase shadow-lg whitespace-nowrap pointer-events-none transition-opacity duration-200"
+            >
+              RAW FARM-FRESH SOURCING
+            </div>
+
+            <!-- NON-OVERLAPPING BADGE 2: TOP-RIGHT (Opposite diagonal corner — NEVER collides!) -->
+            <div
+              id="badge-after"
+              class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-espresso/92 border border-gold/55 text-gold font-display text-[10px] sm:text-xs tracking-[0.16em] uppercase shadow-lg whitespace-nowrap pointer-events-none transition-opacity duration-200"
+            >
+              SEALED HYGIENIC PREP
+            </div>
+
+            <!-- Vertical Gold Divider Line & Circular Drag Handle -->
+            <div id="compare-divider" class="compare-divider"></div>
+            <div id="compare-handle" class="compare-handle" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Licence & Hygiene Pillars -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+          <!-- Card 1: FSSAI Registered -->
+          <div class="rounded-3xl bg-white p-6 shadow-md border border-espresso/5 flex gap-4 items-start">
+            <div class="w-12 h-12 rounded-2xl bg-crimson text-white flex items-center justify-center shrink-0 shadow-md text-xl">
+              🛡️
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-espresso">
+                FSSAI Registered Kitchen
+              </h3>
+              <p class="text-espresso/70 text-sm mt-1 leading-relaxed">
+                Audited food-safety compliance with transparent daily kitchen sanitation &amp; temperature logs.
+              </p>
+              <span class="inline-block mt-3 px-3.5 py-1 rounded-full bg-cream-warm text-crimson font-display font-bold text-xs tracking-[0.16em]">
+                FSSAI #21226XXXXXXXXX
+              </span>
+            </div>
+          </div>
+
+          <!-- Card 2: Daily Fresh Cold Chain -->
+          <div class="rounded-3xl bg-white p-6 shadow-md border border-espresso/5 flex gap-4 items-start">
+            <div class="w-12 h-12 rounded-2xl bg-crimson text-white flex items-center justify-center shrink-0 shadow-md text-xl">
+              ❄️
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-espresso">
+                Daily Fresh Cold Chain
+              </h3>
+              <p class="text-espresso/70 text-sm mt-1 leading-relaxed">
+                Locally sourced farm poultry, spices, and greens chilled and prepped fresh every single morning.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 3: Tamper-Proof Packaging -->
+          <div class="rounded-3xl bg-white p-6 shadow-md border border-espresso/5 flex gap-4 items-start">
+            <div class="w-12 h-12 rounded-2xl bg-crimson text-white flex items-center justify-center shrink-0 shadow-md text-xl">
+              ✅
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-espresso">
+                Tamper-Proof Packaging
+              </h3>
+              <p class="text-espresso/70 text-sm mt-1 leading-relaxed">
+                Food-grade heat-sealed containers preserving saffron aroma, crunch, warmth, and safety.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. FINAL SECTION — EMBEDDED GOOGLE MAP + ANIMATED POINTER + DIRECT REDIRECT LINKS
+       ========================================================================= -->
+  <section id="visit-section" class="relative bg-gradient-to-b from-crimson to-crimson-deep text-white pt-16 pb-28 lg:pb-16 px-4 sm:px-6 lg:px-10">
+    <div class="max-w-5xl mx-auto">
+      <div class="rounded-[2rem] bg-espresso border border-gold/25 shadow-[0_24px_60px_rgba(0,0,0,0.48)] p-5 sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
+
+          <!-- Left: Real Embedded Google Map (Rajajinagar, Bengaluru) + Animated Location Pointer -->
+          <div class="lg:col-span-6">
+            <div class="relative w-full h-64 sm:h-80 lg:h-[360px] rounded-2xl overflow-hidden border border-gold/30 shadow-inner bg-espresso-card">
+              <!-- Live Embedded Google Maps for https://maps.app.goo.gl/UdtYD9wTW1sp8kRs5 -->
+              <iframe
+                title="Bhavi's Cloud Kitchen Location Map"
+                src="https://maps.google.com/maps?q=Sri+Chowdeshwari+Kalyana+Mantapa,+2nd+Main+Rd,+Madappa+Garden,+Rajajinagar,+Bengaluru,+Karnataka+560010&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                class="w-full h-full border-0 filter contrast-[1.06] saturate-[0.92]"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+
+              <!-- Animated Custom Location Pointer centered on map (pointer-events-none so map remains interactive) -->
+              <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                <div class="relative flex flex-col items-center -mt-6">
+                  <!-- Pulsing radar rings -->
+                  <span class="map-pulse-1 absolute top-1/2 left-1/2 w-14 h-14 rounded-full border-2 border-gold/80 bg-crimson/20"></span>
+                  <span class="map-pulse-2 absolute top-1/2 left-1/2 w-14 h-14 rounded-full border-2 border-crimson bg-gold/15"></span>
+
+                  <!-- Floating Pin + Label -->
+                  <div class="map-pin-float relative z-10 flex flex-col items-center">
+                    <span class="px-3 py-1 rounded-full bg-espresso/95 border border-gold text-gold font-display text-[11px] tracking-[0.16em] uppercase shadow-xl mb-1 whitespace-nowrap">
+                      BHAVI'S CLOUD
+                    </span>
+                    <div class="w-10 h-10 rounded-full bg-crimson border-2 border-gold shadow-[0_8px_20px_rgba(0,0,0,0.65)] flex items-center justify-center">
+                      <span class="w-3.5 h-3.5 rounded-full bg-gold shadow-inner"></span>
+                    </div>
+                    <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[10px] border-t-gold -mt-0.5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clickable Direct Map Corner Badge -->
+              <a
+                href="https://maps.app.goo.gl/UdtYD9wTW1sp8kRs5"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="MAP ↗"
+                class="absolute bottom-3 right-3 z-20 px-3.5 py-2 rounded-full bg-espresso/92 hover:bg-crimson border border-gold/60 text-gold hover:text-white font-display text-xs tracking-[0.16em] uppercase shadow-xl transition"
+              >
+                Open Map ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Location Details + ALL WORKING DIRECT REDIRECT LINKS -->
+          <div class="lg:col-span-6 flex flex-col">
+            <p class="font-display text-xs sm:text-sm tracking-[0.26em] uppercase text-gold font-semibold">
+              Bengaluru Kitchen Hub
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white mt-1">
+              Visit Or Order Direct
+            </h2>
+            <p class="text-cream/75 text-sm mt-1.5 mb-5 leading-relaxed">
+              Bhavi's Cloud Kitchen &amp; Dining — 2nd Main Rd, Madappa Garden, Rajajinagar, Bengaluru, Karnataka 560010
+            </p>
+
+            <div class="space-y-3">
+              <!-- 1. Direct Call Link -->
+              <a
+                href="tel:+918147299429"
+                data-cursor="CALL"
+                class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-espresso-card hover:bg-white/10 border border-white/10 hover:border-gold/45 transition group"
+              >
+                <span class="flex items-center gap-3 font-semibold text-sm sm:text-base text-white">
+                  <span class="text-lg">📞</span>
+                  <span>+91 81472 99429</span>
+                </span>
+                <span class="text-xs font-bold tracking-widest uppercase text-gold group-hover:translate-x-0.5 transition">Call ↗</span>
+              </a>
+
+              <!-- 2. Copy Phone Button -->
+              <button
+                type="button"
+                id="copy-phone-btn"
+                data-cursor="COPY"
+                class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-espresso-card hover:bg-white/10 border border-white/10 hover:border-gold/45 transition text-left"
+              >
+                <span class="flex items-center gap-3 font-semibold text-sm sm:text-base text-white">
+                  <span class="text-lg">📋</span>
+                  <span id="copy-phone-label">Copy Phone Number</span>
+                </span>
+                <span class="text-xs font-bold tracking-widest uppercase text-cream/70">+91</span>
+              </button>
+
+              <!-- 3. WhatsApp Direct Redirect -->
+              <a
+                href="https://wa.me/918147299429?text=Hi%20Bhavi%27s%20Cloud!%20I%27d%20like%20to%20place%20an%20order."
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="OPEN ↗"
+                class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-espresso-card hover:bg-[#25D366]/15 border border-white/10 hover:border-[#25D366]/60 transition group"
+              >
+                <span class="flex items-center gap-3 font-semibold text-sm sm:text-base text-white">
+                  <span class="text-lg">💬</span>
+                  <span>WhatsApp Direct</span>
+                </span>
+                <span class="text-sm font-bold text-[#25D366] group-hover:translate-x-0.5 transition">↗</span>
+              </a>
+
+              <!-- 4. Instagram Direct Redirect (Gold Highlight Button) -->
+              <a
+                href="https://www.instagram.com/bhavyashree209/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="OPEN ↗"
+                class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-gold hover:bg-gold-bright text-espresso font-extrabold text-sm sm:text-base shadow-lg hover:scale-[1.01] transition group"
+              >
+                <span class="flex items-center gap-3">
+                  <span class="text-lg">📸</span>
+                  <span>@bhavyashree209</span>
+                </span>
+                <span class="text-base font-black group-hover:translate-x-0.5 transition">↗</span>
+              </a>
+
+              <!-- 5. Google Maps Directions Direct Redirect -->
+              <a
+                href="https://maps.app.goo.gl/UdtYD9wTW1sp8kRs5"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="MAPS ↗"
+                class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-espresso-card hover:bg-white/10 border border-white/10 hover:border-gold/45 transition group"
+              >
+                <span class="flex items-center gap-3 font-semibold text-sm sm:text-base text-white">
+                  <span class="text-lg">🗺️</span>
+                  <span>Get Google Maps Directions (Rajajinagar)</span>
+                </span>
+                <span class="text-xs font-bold tracking-wider uppercase text-gold shrink-0 ml-2 group-hover:translate-x-0.5 transition">Open Maps ↗</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer Brand Bar -->
+      <footer class="mt-10 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div class="flex items-center gap-2.5">
+          <svg viewBox="0 0 80 80" class="w-8 h-8" fill="none" aria-hidden="true">
+            <path d="M32 23V16M40 21V13M48 23V16" stroke="#F4CA4B" stroke-width="3" stroke-linecap="round"/>
+            <path d="M21 52H59C64.2 52 67.5 48.2 66.8 43.3C66.2 39 62.6 36.2 58.5 36.1C56.8 29.8 50.9 25.5 44 25.5C36.6 25.5 30.4 30.6 29.1 37.5C24.2 37.9 20.4 41.9 20.5 46.8C20.6 49.8 20.8 52 21 52Z" fill="#821013" stroke="#F4CA4B" stroke-width="3"/>
+            <circle cx="43" cy="42" r="6" fill="#F4CA4B"/>
+            <path d="M17 58H63" stroke="#F4CA4B" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="font-display text-2xl font-bold tracking-wider uppercase">
+            BHAVI'S <span class="text-gold">CLOUD</span>
+          </span>
+        </div>
+        <p class="text-xs text-cream/70">
+          © 2026 Bhavi's Cloud. All rights reserved. Crafted with fire in Bengaluru.
+        </p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Floating Toast Feedback (Replaces alert() cleanly) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-espresso/95 border border-gold/60 text-gold font-semibold text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-3"
+  >
+    Added to your table!
+  </div>
+
+  <!-- =========================================================================
+       COMPLETE INTERACTIVE APPLICATION ENGINE
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. DATA MODEL: HERO TURNTABLE DISHES + FULL "SET YOUR OWN TABLE" MENU
+         ======================================================================= */
+      const WHATSAPP_NUMBER = '918147299429';
+
+      const HERO_DISHES = [
+        {
+          id: 'biryani',
+          name: 'CHICKEN BIRYANI',
+          category: 'SIGNATURE',
+          filterCat: 'SIGNATURE',
+          price: 299,
+          quote: '“Slow-sealed in saffron steam — every grain tells a royal story.”',
+          desc: 'Fragrant aged basmati dum-cooked with spiced tender chicken & fried onions.',
+          img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#7C1D18'
+        },
+        {
+          id: 'butter-chicken',
+          name: 'BUTTER CHICKEN MASALA',
+          category: "CHEF'S SPECIAL",
+          filterCat: 'SIGNATURE',
+          price: 279,
+          quote: '“Velvety tomato-cashew gravy simmered with char-grilled tandoori morsels.”',
+          desc: 'Rich slow-simmered makhani curry finished with cultured butter & fenugreek.',
+          img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#8B3A14'
+        },
+        {
+          id: 'tandoori-wings',
+          name: 'SMOKY TANDOORI WINGS',
+          category: 'FLAME KISS',
+          filterCat: 'GRILL',
+          price: 249,
+          quote: '“Glazed charcoal-kissed wings served with cooling herb cream dip.”',
+          desc: 'Juicy flame-roasted wings tossed in Kashmiri chili butter & charred lime.',
+          img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#6B1C12'
+        },
+        {
+          id: 'shawarma',
+          name: 'ROYAL SHAWARMA PLATTER',
+          category: 'STREET CLASSIC',
+          filterCat: 'GRILL',
+          price: 229,
+          quote: '“Spit-roasted spiced chicken paired with golden fries and garlic toum.”',
+          desc: 'Open platter of succulent shaved chicken, house pickles & whipped garlic dip.',
+          img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#734419'
+        },
+        {
+          id: 'grilled-chicken',
+          name: 'CHARCOAL GRILLED CHICKEN',
+          category: 'HIGH PROTEIN',
+          filterCat: 'GRILL',
+          price: 289,
+          quote: '“Herb-marinated flame-grilled fillet with butter-tossed garden veggies.”',
+          desc: 'Tender smoky breast fillet glazed in rosemary-pepper jus & sautéed greens.',
+          img: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#5C3216'
+        },
+        {
+          id: 'paneer-tikka',
+          name: 'PANEER TIKKA ANGARA',
+          category: 'VEG ROYAL',
+          filterCat: 'SIGNATURE',
+          price: 259,
+          quote: '“Smoky tandoor-charred cottage cheese glazed in spiced saffron butter.”',
+          desc: 'Soft malai paneer cubes blistered over live charcoal with bell peppers.',
+          img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=900&q=85',
+          fallbackBg: '#8F3C10'
+        }
+      ];
+
+      const EXTRA_SIDES = [
+        {
+          id: 'garlic-naan',
+          name: 'GARLIC BUTTER NAAN (2 PCS)',
+          category: 'TANDOOR BREAD',
+          filterCat: 'SIDES',
+          price: 79,
+          desc: 'Blistered clay-oven flatbread brushed with roasted garlic & fresh coriander.',
+          img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=85',
+          fallbackBg: '#7C5328'
+        },
+        {
+          id: 'gulab-jamun',
+          name: 'SAFFRON GULAB JAMUN',
+          category: 'SWEET FINISH',
+          filterCat: 'SIDES',
+          price: 99,
+          desc: 'Warm golden khoya dumplings steeped in cardamom & rose-saffron syrup.',
+          img: 'https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?auto=format&fit=crop&w=800&q=85',
+          fallbackBg: '#7A2F12'
+        }
+      ];
+
+      const ALL_MENU_ITEMS = [...HERO_DISHES, ...EXTRA_SIDES];
+
+      /* =======================================================================
+         2. SHARED APPLICATION STATE (Initialized first to prevent TDZ errors)
+         ======================================================================= */
+      const cart = {}; // { dishId: quantity }
+      let selectedSpice = 'Medium';
+      let activeFilterCat = 'ALL';
+      let activeHeroDishIdx = 0;
+      let lastRenderedHeroMode = 'overview'; // 'overview' | 'spotlight'
+      let toastTimer = null;
+
+      // Utility: safe toast notification (never uses alert())
+      function showToast(message) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = message;
+        el.style.opacity = '1';
+        el.style.transform = 'translate(-50%, 0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translate(-50%, -12px)';
+        }, 2000);
+      }
+
+      /* =======================================================================
+         3. EXTENDED LOGO INTRO SPLASH (+2 SECONDS EXTRA HOLD = ~4.1s TOTAL)
+         ======================================================================= */
+      function initIntroSplash() {
+        const splash = document.getElementById('intro-splash');
+        const bar = document.getElementById('intro-progress-bar');
+        const emberField = document.getElementById('ember-field');
+        const skipBtn = document.getElementById('skip-intro-btn');
+        if (!splash) return;
+
+        // Generate rising warm fire embers
+        if (emberField) {
+          for (let i = 0; i < 24; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'ember';
+            const size = 3 + Math.random() * 6;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            dot.style.left = (Math.random() * 100) + '%';
+            dot.style.setProperty('--drift', ((Math.random() - 0.5) * 90) + 'px');
+            dot.style.animationDuration = (3.2 + Math.random() * 4.2) + 's';
+            dot.style.animationDelay = (Math.random() * 2.5) + 's';
+            emberField.appendChild(dot);
+          }
+        }
+
+        // Hold prominently for 4.1 seconds (+2 full seconds longer than standard intro)
+        const TOTAL_HOLD_MS = 4100;
+        const startTime = performance.now();
+        let dismissed = false;
+
+        function dismissIntro() {
+          if (dismissed) return;
+          dismissed = true;
+          splash.classList.add('is-leaving');
+          setTimeout(() => {
+            splash.style.display = 'none';
+          }, 980);
+        }
+
+        if (skipBtn) {
+          skipBtn.addEventListener('click', dismissIntro);
+        }
+
+        function tickIntro(now) {
+          if (dismissed) return;
+          const elapsed = now - startTime;
+          const pct = Math.min(100, (elapsed / TOTAL_HOLD_MS) * 100);
+          if (bar) bar.style.width = pct.toFixed(1) + '%';
+          if (elapsed >= TOTAL_HOLD_MS) {
+            dismissIntro();
+          } else {
+            requestAnimationFrame(tickIntro);
+          }
+        }
+
+        requestAnimationFrame(tickIntro);
+      }
+
+      /* =======================================================================
+         4. CUSTOM MAGNETIC POINTER (DESKTOP FINE POINTER ONLY)
+         ======================================================================= */
+      function initCustomCursor() {
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        const dot = document.getElementById('cursor-dot');
+        const ring = document.getElementById('cursor-ring');
+        const labelEl = document.getElementById('cursor-label');
+        if (!dot || !ring) return;
+
+        document.body.classList.add('custom-cursor-ready');
+
+        let mouseX = -100, mouseY = -100;
+        let ringX = -100, ringY = -100;
+        let visible = false;
+
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            dot.style.opacity = '1';
+            ring.style.opacity = '1';
+          }
+          dot.style.transform = `translate3d(${mouseX - 4.5}px, ${mouseY - 4.5}px, 0)`;
+
+          // Contextual cursor states
+          const target = e.target.closest('[data-cursor], a, button');
+          const customLabel = target && target.getAttribute('data-cursor');
+          if (customLabel) {
+            ring.classList.add('is-labeled');
+            ring.classList.remove('is-pointer');
+            if (labelEl) labelEl.textContent = customLabel;
+          } else if (target) {
+            ring.classList.remove('is-labeled');
+            ring.classList.add('is-pointer');
+            if (labelEl) labelEl.textContent = '';
+          } else {
+            ring.classList.remove('is-labeled', 'is-pointer');
+            if (labelEl) labelEl.textContent = '';
+          }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+          visible = false;
+          dot.style.opacity = '0';
+          ring.style.opacity = '0';
+        });
+
+        function animateRing() {
+          ringX += (mouseX - ringX) * 0.18;
+          ringY += (mouseY - ringY) * 0.18;
+          const rW = ring.offsetWidth / 2;
+          const rH = ring.offsetHeight / 2;
+          ring.style.transform = `translate3d(${ringX - rW}px, ${ringY - rH}px, 0)`;
+          requestAnimationFrame(animateRing);
+        }
+        requestAnimationFrame(animateRing);
+      }
+
+      /* =======================================================================
+         5. HERO SCROLL-DRIVEN & SWIPE-DRIVEN ZOOMING ROUND MENU TABLE
+            (Matches Video 00:03 -> 00:10 smoothly on both Big Monitors & Mobile!)
+         ======================================================================= */
+      const DISH_COUNT = HERO_DISHES.length;
+      const SLOT_STEP_DEG = 360 / DISH_COUNT; // 60 degrees per dish
+      const ZOOM_END_PROGRESS = 0.14;         // 0.0 -> 0.14 smoothly zooms from Overview to Dish 01
+
+      const heroTrack = document.getElementById('hero-track');
+      const heroSticky = document.getElementById('hero-sticky');
+      const platterStage = document.getElementById('platter-stage');
+      const platterWheel = document.getElementById('platter-wheel');
+      const platterDishesLayer = document.getElementById('platter-dishes-layer');
+      const spotlightPointer = document.getElementById('spotlight-pointer');
+      const overviewCopy = document.getElementById('hero-overview-copy');
+      const dishCopy = document.getElementById('hero-dish-copy');
+      const heroDotsWrap = document.getElementById('hero-dots');
+
+      // Smooth damped animation state
+      let targetScrollProgress = 0;
+      let smoothScrollProgress = 0;
+      let plateElements = [];
+      let baseWheelSize = 360;
+      let plateSize = 104;
+      let dishOrbitRadius = 128;
+
+      // Easing helper for crisp, cinematic zoom-in curve
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // Build the 6 porcelain dish plates around the turntable rim
+      function buildHeroPlatter() {
+        if (!platterDishesLayer) return;
+        platterDishesLayer.innerHTML = '';
+        plateElements = [];
+
+        HERO_DISHES.forEach((dish, idx) => {
+          const slot = document.createElement('div');
+          slot.className = 'dish-slot';
+          slot.dataset.idx = idx;
+          slot.setAttribute('data-cursor', 'VIEW');
+
+          const plate = document.createElement('div');
+          plate.className = 'dish-plate';
+
+          const photoWrap = document.createElement('div');
+          photoWrap.className = 'dish-photo-wrap';
+          photoWrap.style.background = dish.fallbackBg;
+
+          const img = document.createElement('img');
+          img.src = dish.img;
+          img.alt = dish.name;
+          img.loading = 'eager';
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = `https://placehold.co/500x500/${dish.fallbackBg.replace('#', '')}/F4CA4B?text=${encodeURIComponent(dish.name.split(' ')[0])}`;
+          };
+
+          photoWrap.appendChild(img);
+          plate.appendChild(photoWrap);
+          slot.appendChild(plate);
+
+          // Clicking any dish plate smoothly scrolls the hero timeline directly to that dish!
+          slot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            scrollToHeroDish(idx);
+          });
+
+          platterDishesLayer.appendChild(slot);
+          plateElements.push({ slot, plate, idx });
+        });
+
+        // Build progress dots
+        if (heroDotsWrap) {
+          heroDotsWrap.innerHTML = '';
+          HERO_DISHES.forEach((dish, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.ariaLabel = `View ${dish.name}`;
+            btn.className = 'h-2 rounded-full transition-all duration-300 bg-white/30 w-2';
+            btn.addEventListener('click', () => scrollToHeroDish(idx));
+            heroDotsWrap.appendChild(btn);
+          });
+        }
+
+        layoutPlatterMetrics();
+        renderHeroDishInfo(0, true);
+      }
+
+      // Compute responsive turntable diameter for both Big Monitors and Mobile Screens
+      function layoutPlatterMetrics() {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const isDesktop = W >= 1024;
+
+        if (isDesktop) {
+          // Fits full circle comfortably on the right side in Overview, and zooms cleanly on 1080p/4K monitors
+          baseWheelSize = Math.max(380, Math.min(W * 0.44, H * 0.68, 590));
+        } else {
+          // Fits full circle cleanly in lower half of phone screens without edge clipping
+          baseWheelSize = Math.max(255, Math.min(W * 0.84, H * 0.44, 370));
+        }
+
+        plateSize = baseWheelSize * 0.305;
+        dishOrbitRadius = baseWheelSize * 0.345;
+
+        if (platterWheel) {
+          platterWheel.style.width = baseWheelSize + 'px';
+          platterWheel.style.height = baseWheelSize + 'px';
+          platterWheel.style.left = (-baseWheelSize / 2) + 'px';
+          platterWheel.style.top = (-baseWheelSize / 2) + 'px';
+        }
+
+        plateElements.forEach(({ slot, idx }) => {
+          // Position dish 0 at 12 o'clock (-90 deg), going clockwise every 60 deg
+          const angleDeg = -90 + idx * SLOT_STEP_DEG;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const x = Math.cos(angleRad) * dishOrbitRadius;
+          const y = Math.sin(angleRad) * dishOrbitRadius;
+
+          slot.style.width = plateSize + 'px';
+          slot.style.height = plateSize + 'px';
+          slot.style.marginLeft = (-plateSize / 2) + 'px';
+          slot.style.marginTop = (-plateSize / 2) + 'px';
+          slot.dataset.baseX = x;
+          slot.dataset.baseY = y;
+        });
+      }
+
+      // Calculate exact scroll position inside #hero-track for any dish index (0..5)
+      function getScrollYForDish(idx) {
+        if (!heroTrack) return 0;
+        const clamped = Math.max(0, Math.min(DISH_COUNT - 1, idx));
+        const trackTop = heroTrack.offsetTop;
+        const scrollable = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+        // Dish 0 starts cleanly at ZOOM_END_PROGRESS; Dish N-1 ends at 0.98
+        const frac = ZOOM_END_PROGRESS + (clamped / (DISH_COUNT - 1)) * (0.98 - ZOOM_END_PROGRESS);
+        return trackTop + scrollable * frac;
+      }
+
+      function scrollToHeroDish(idx) {
+        const y = getScrollYForDish(idx);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+
+      // Update left/top dish typography & live "+ ADD TO TABLE" button
+      function renderHeroDishInfo(idx, instant = false) {
+        const dish = HERO_DISHES[idx];
+        if (!dish) return;
+        activeHeroDishIdx = idx;
+
+        const indexEl = document.getElementById('hero-dish-index');
+        const badgeEl = document.getElementById('hero-dish-badge');
+        const titleEl = document.getElementById('hero-dish-title');
+        const quoteEl = document.getElementById('hero-dish-quote');
+        const priceEl = document.getElementById('hero-dish-price');
+        const textWrap = document.getElementById('hero-dish-text-wrap');
+
+        const applyContent = () => {
+          if (indexEl) indexEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(DISH_COUNT).padStart(2, '0')}`;
+          if (badgeEl) badgeEl.textContent = dish.category;
+          if (titleEl) titleEl.textContent = dish.name;
+          if (quoteEl) quoteEl.textContent = dish.quote;
+          if (priceEl) priceEl.textContent = `₹${dish.price}`;
+        };
+
+        if (instant || !textWrap) {
+          applyContent();
+        } else {
+          textWrap.classList.add('is-swapping');
+          setTimeout(() => {
+            applyContent();
+            textWrap.classList.remove('is-swapping');
+          }, 130);
+        }
+
+        // Update dots
+        if (heroDotsWrap) {
+          Array.from(heroDotsWrap.children).forEach((dot, i) => {
+            if (i === idx) {
+              dot.className = 'h-2 rounded-full transition-all duration-300 bg-gold w-7';
+            } else {
+              dot.className = 'h-2 rounded-full transition-all duration-300 bg-white/30 hover:bg-white/60 w-2';
+            }
+          });
+        }
+
+        syncHeroAddButton();
+      }
+
+      function syncHeroAddButton() {
+        const slot = document.getElementById('hero-dish-cta-slot');
+        const dish = HERO_DISHES[activeHeroDishIdx];
+        if (!slot || !dish) return;
+        const qty = cart[dish.id] || 0;
+
+        if (qty === 0) {
+          slot.innerHTML = `
+            <button type="button" id="hero-add-btn" data-cursor="ADD +" class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-gold hover:bg-gold-bright text-espresso font-display font-bold text-sm sm:text-base tracking-wider uppercase shadow-[0_10px_25px_rgba(244,202,75,0.34)] hover:scale-[1.03] active:scale-95 transition">
+              + Add To Table
+            </button>
+          `;
+          document.getElementById('hero-add-btn').addEventListener('click', () => {
+            updateCart(dish.id, 1);
+            showToast(`${dish.name} placed on your table!`);
+          });
+        } else {
+          slot.innerHTML = `
+            <div class="inline-flex items-center gap-3 px-3 py-1.5 rounded-full bg-gold text-espresso font-display font-bold shadow-lg">
+              <button type="button" id="hero-dec-btn" class="w-7 h-7 rounded-full bg-espresso/15 hover:bg-espresso/25 flex items-center justify-center text-base">−</button>
+              <span class="min-w-[20px] text-center text-base">${qty}</span>
+              <button type="button" id="hero-inc-btn" class="w-7 h-7 rounded-full bg-espresso text-gold hover:bg-crimson flex items-center justify-center text-base">+</button>
+            </div>
+          `;
+          document.getElementById('hero-dec-btn').addEventListener('click', () => updateCart(dish.id, -1));
+          document.getElementById('hero-inc-btn').addEventListener('click', () => updateCart(dish.id, 1));
+        }
+      }
+
+      // Compute raw scroll progress inside #hero-track (0.0 -> 1.0)
+      function readHeroScrollProgress() {
+        if (!heroTrack) return 0;
+        const rect = heroTrack.getBoundingClientRect();
+        const scrollable = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+        const progress = -rect.top / scrollable;
+        return Math.max(0, Math.min(1, progress));
+      }
+
+      // 60FPS GPU-accelerated Hero Animation Loop (Zoom + Translate + Rotate + Counter-Rotate)
+      function animateHeroLoop() {
+        targetScrollProgress = readHeroScrollProgress();
+        // Silky exponential damping (eliminates mouse-wheel choppiness)
+        smoothScrollProgress += (targetScrollProgress - smoothScrollProgress) * 0.12;
+        if (Math.abs(targetScrollProgress - smoothScrollProgress) < 0.0001) {
+          smoothScrollProgress = targetScrollProgress;
+        }
+
+        const p = smoothScrollProgress;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const isDesktop = W >= 1024;
+
+        // 1. Zoom factor (0 -> 1 across first 14% of scroll track)
+        const zoomRaw = Math.min(1, p / ZOOM_END_PROGRESS);
+        const z = easeInOutCubic(zoomRaw);
+
+        // 2. Spin progress across the 6 dishes after zoom (0 -> DISH_COUNT - 1)
+        const spinRaw = Math.max(0, (p - ZOOM_END_PROGRESS) / (0.98 - ZOOM_END_PROGRESS));
+        const dishFloat = Math.min(DISH_COUNT - 1, spinRaw * (DISH_COUNT - 1));
+        const wheelAngleDeg = -dishFloat * SLOT_STEP_DEG;
+
+        // 3. Exact Platter Coordinates & Scale matching the video on BOTH Big Monitors & Mobile!
+        let cx, cy, scale;
+        if (isDesktop) {
+          // Overview: Full round table centered-right (x=66%, y=52%, scale=1.0)
+          // Zoomed: Giant cream table scales up to 2.08x and shifts downward so the 12 o'clock
+          // active dish sits HUGE right in the center-right spotlight (x=68%, y=49%)!
+          const startX = W * 0.66;
+          const startY = H * 0.52;
+          const endScale = Math.min(2.15, Math.max(1.75, (H * 1.18) / baseWheelSize));
+          const endX = W * 0.67;
+          // Position wheel center so the 12 o'clock plate lands right at y = H * 0.50!
+          const endY = H * 0.50 + dishOrbitRadius * endScale;
+
+          cx = startX + (endX - startX) * z;
+          cy = startY + (endY - startY) * z;
+          scale = 1 + (endScale - 1) * z;
+        } else {
+          // Mobile Overview: Full round table centered cleanly in lower-middle (x=50%, y=64%, scale=1.0)
+          // Mobile Zoomed: Giant cream table scales up ~2.05x and shifts down so the 12 o'clock
+          // active dish fills the lower spotlight (x=50%, y=69%) just like the video phone preview!
+          const startX = W * 0.50;
+          const startY = H * 0.63;
+          const endScale = Math.min(2.1, Math.max(1.72, (W * 1.55) / baseWheelSize));
+          const endX = W * 0.50;
+          const endY = H * 0.70 + dishOrbitRadius * endScale;
+
+          cx = startX + (endX - startX) * z;
+          cy = startY + (endY - startY) * z;
+          scale = 1 + (endScale - 1) * z;
+        }
+
+        // Apply GPU transforms to stage & wheel
+        if (platterStage) {
+          platterStage.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        }
+        if (platterWheel) {
+          platterWheel.style.transform = `rotate(${wheelAngleDeg.toFixed(3)}deg)`;
+        }
+
+        // Counter-rotate every plate so food photography stays upright & scale active spotlight dish
+        const nearestIdx = Math.round(dishFloat);
+        plateElements.forEach(({ slot, plate, idx }) => {
+          const bx = parseFloat(slot.dataset.baseX) || 0;
+          const by = parseFloat(slot.dataset.baseY) || 0;
+          // Distance in dish slots from spotlight
+          const dist = Math.abs(idx - dishFloat);
+          const spotlightBoost = z * Math.max(0, 1 - dist * 1.15) * 0.16;
+          const plateScale = 1 + spotlightBoost;
+
+          slot.style.transform = `translate3d(${bx.toFixed(2)}px, ${by.toFixed(2)}px, 0) rotate(${(-wheelAngleDeg).toFixed(3)}deg)`;
+          plate.style.transform = `scale(${plateScale.toFixed(4)})`;
+
+          if (z > 0.55 && idx === nearestIdx) {
+            slot.classList.add('is-active');
+          } else {
+            slot.classList.remove('is-active');
+          }
+        });
+
+        // Position the subtle golden spotlight pointer just above the active 12 o'clock dish when zoomed
+        if (spotlightPointer) {
+          const heroRect = heroTrack.getBoundingClientRect();
+          const inHeroView = heroRect.top <= 20 && heroRect.bottom >= window.innerHeight - 20;
+          if (z > 0.72 && inHeroView) {
+            const topDishY = cy - dishOrbitRadius * scale - (plateSize * 1.16 * scale) / 2 - 28;
+            spotlightPointer.style.opacity = String(Math.min(1, (z - 0.72) / 0.25));
+            spotlightPointer.style.transform = `translate3d(${(cx - 52).toFixed(1)}px, ${Math.max(76, topDishY).toFixed(1)}px, 0)`;
+          } else {
+            spotlightPointer.style.opacity = '0';
+          }
+        }
+
+        // Toggle Overview Copy vs Active Dish Copy smoothly
+        const desiredMode = z > 0.45 ? 'spotlight' : 'overview';
+        if (desiredMode !== lastRenderedHeroMode) {
+          lastRenderedHeroMode = desiredMode;
+          if (desiredMode === 'spotlight') {
+            overviewCopy.classList.add('hidden');
+            dishCopy.classList.remove('hidden');
+            requestAnimationFrame(() => { dishCopy.style.opacity = '1'; });
+          } else {
+            dishCopy.style.opacity = '0';
+            dishCopy.classList.add('hidden');
+            overviewCopy.classList.remove('hidden');
+          }
+        }
+
+        // Swap text whenever active dish changes
+        if (nearestIdx !== activeHeroDishIdx) {
+          renderHeroDishInfo(nearestIdx, false);
+        }
+
+        requestAnimationFrame(animateHeroLoop);
+      }
+
+      // Bind Hero Controls: Prev/Next buttons, Start Explore button, Keyboard Arrows, and Mobile Horizontal Swipe!
+      function initHeroInteractions() {
+        const prevBtn = document.getElementById('hero-prev-btn');
+        const nextBtn = document.getElementById('hero-next-btn');
+        const startBtn = document.getElementById('hero-start-spin-btn');
+
+        if (startBtn) {
+          startBtn.addEventListener('click', () => scrollToHeroDish(0));
+        }
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            const target = activeHeroDishIdx > 0 ? activeHeroDishIdx - 1 : DISH_COUNT - 1;
+            scrollToHeroDish(target);
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const target = activeHeroDishIdx < DISH_COUNT - 1 ? activeHeroDishIdx + 1 : 0;
+            scrollToHeroDish(target);
+          });
+        }
+
+        // Horizontal Swipe on Mobile & Touchscreens (never interferes with vertical scroll!)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        if (heroSticky) {
+          heroSticky.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }, { passive: true });
+
+          heroSticky.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+
+            // Detect deliberate horizontal swipe (> 42px horizontal & dominant over vertical)
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              if (lastRenderedHeroMode === 'overview') {
+                scrollToHeroDish(0);
+              } else if (dx < 0) {
+                // Swipe Left -> Next Dish
+                scrollToHeroDish(Math.min(DISH_COUNT - 1, activeHeroDishIdx + 1));
+              } else {
+                // Swipe Right -> Previous Dish
+                scrollToHeroDish(Math.max(0, activeHeroDishIdx - 1));
+              }
+            }
+          }, { passive: true });
+        }
+
+        // Keyboard Arrow Support when Hero is in view
+        window.addEventListener('keydown', (e) => {
+          if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+          const rect = heroTrack.getBoundingClientRect();
+          const heroActive = rect.top <= 40 && rect.bottom >= window.innerHeight * 0.5;
+          if (!heroActive) return;
+
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            scrollToHeroDish(Math.min(DISH_COUNT - 1, lastRenderedHeroMode === 'overview' ? 0 : activeHeroDishIdx + 1));
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            scrollToHeroDish(Math.max(0, activeHeroDishIdx - 1));
+          }
+        });
+      }
+
+      /* =======================================================================
+         6. "SET YOUR OWN TABLE" — LIVE WOODEN TABLE PLATES, MENU & RECEIPT ENGINE
+         ======================================================================= */
+      function updateCart(dishId, delta) {
+        const nextQty = (cart[dishId] || 0) + delta;
+        if (nextQty <= 0) {
+          delete cart[dishId];
+        } else {
+          cart[dishId] = nextQty;
+        }
+        renderTableMenu();
+        renderWoodenTablePlates();
+        renderReceiptAndWhatsAppLinks();
+        syncHeroAddButton();
+      }
+
+      // Render Menu Rows/Cards in "Set Your Own Table"
+      function renderTableMenu() {
+        const container = document.getElementById('table-menu-list');
+        if (!container) return;
+
+        const filtered = activeFilterCat === 'ALL'
+          ? ALL_MENU_ITEMS
+          : ALL_MENU_ITEMS.filter((item) => item.filterCat === activeFilterCat);
+
+        container.innerHTML = filtered.map((item) => {
+          const qty = cart[item.id] || 0;
+          const isAdded = qty > 0;
+          return `
+            <div class="rounded-2xl bg-white p-3.5 sm:p-4 border ${isAdded ? 'border-crimson ring-1 ring-crimson/20 shadow-md' : 'border-espresso/10 shadow-sm'} flex items-center gap-3.5 transition-all">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-cream-platter shadow-md shrink-0">
+                <img
+                  src="${item.img}"
+                  alt="${item.name}"
+                  class="w-full h-full rounded-full object-cover"
+                  onerror="this.src='https://placehold.co/200x200/5C090C/F4CA4B?text=Dish'"
+                />
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-espresso leading-tight">
+                    ${item.name}
+                  </h3>
+                  <span class="font-display font-bold text-base sm:text-lg text-crimson shrink-0">₹${item.price}</span>
+                </div>
+                <p class="text-espresso/65 text-xs mt-0.5 line-clamp-2 leading-snug">
+                  ${item.desc}
+                </p>
+
+                <div class="mt-2.5 flex items-center justify-between">
+                  <span class="text-[10px] font-bold tracking-[0.16em] uppercase text-crimson/70">${item.category}</span>
+
+                  ${qty === 0 ? `
+                    <button
+                      type="button"
+                      data-add-id="${item.id}"
+                      data-cursor="ADD +"
+                      class="px-3.5 py-1.5 rounded-full bg-espresso hover:bg-crimson text-gold hover:text-white font-display font-bold text-xs tracking-wider uppercase transition active:scale-95"
+                    >
+                      + Add
+                    </button>
+                  ` : `
+                    <div class="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-crimson text-white font-display font-bold text-xs shadow">
+                      <button type="button" data-dec-id="${item.id}" class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">−</button>
+                      <span class="min-w-[16px] text-center text-sm">${qty}</span>
+                      <button type="button" data-inc-id="${item.id}" class="w-6 h-6 rounded-full bg-gold text-espresso hover:bg-gold-bright flex items-center justify-center">+</button>
+                    </div>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind steppers
+        container.querySelectorAll('[data-add-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-add-id');
+            updateCart(id, 1);
+          });
+        });
+        container.querySelectorAll('[data-inc-id]').forEach((btn) => {
+          btn.addEventListener('click', () => updateCart(btn.getAttribute('data-inc-id'), 1));
+        });
+        container.querySelectorAll('[data-dec-id]').forEach((btn) => {
+          btn.addEventListener('click', () => updateCart(btn.getAttribute('data-dec-id'), -1));
+        });
+      }
+
+      // Render Live Animated Food Plates directly onto the Round Wooden Dining Table!
+      function renderWoodenTablePlates() {
+        const layer = document.getElementById('wooden-table-plates');
+        const emptyHint = document.getElementById('table-empty-hint');
+        const statusEl = document.getElementById('table-plate-status');
+        if (!layer) return;
+
+        const entries = Object.entries(cart); // [ [id, qty], ... ]
+        const totalPlates = entries.reduce((sum, [, q]) => sum + q, 0);
+
+        if (emptyHint) {
+          emptyHint.style.opacity = entries.length === 0 ? '1' : '0';
+        }
+        if (statusEl) {
+          statusEl.textContent = entries.length === 0
+            ? 'Your table is ready — add dishes'
+            : `${totalPlates} ${totalPlates === 1 ? 'dish' : 'dishes'} served on your wooden table`;
+        }
+
+        // Remove plates no longer in cart
+        const activeIds = new Set(entries.map(([id]) => id));
+        Array.from(layer.children).forEach((el) => {
+          if (!activeIds.has(el.dataset.plateId)) {
+            el.classList.remove('is-visible');
+            el.classList.add('is-removing');
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 340);
+          }
+        });
+
+        // Compute balanced dining arrangement on the circular wooden table
+        const count = entries.length;
+        entries.forEach(([id, qty], idx) => {
+          const item = ALL_MENU_ITEMS.find((d) => d.id === id);
+          if (!item) return;
+
+          // Calculate percentage coordinates (left%, top%) & plate diameter (%)
+          let leftPct = 50;
+          let topPct = 50;
+          let sizePct = 36;
+
+          if (count === 1) {
+            leftPct = 50; topPct = 50; sizePct = 44;
+          } else if (count === 2) {
+            const angle = idx === 0 ? Math.PI : 0;
+            leftPct = 50 + Math.cos(angle) * 23;
+            topPct = 50 + Math.sin(angle) * 10;
+            sizePct = 36;
+          } else if (count <= 6) {
+            const radius = count <= 4 ? 27 : 30;
+            const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / count;
+            leftPct = 50 + Math.cos(angle) * radius;
+            topPct = 50 + Math.sin(angle) * radius;
+            sizePct = count <= 4 ? 32 : 27;
+          } else {
+            // 7+ distinct dishes: 1 centerpiece + outer ring
+            if (idx === 0) {
+              leftPct = 50; topPct = 50; sizePct = 26;
+            } else {
+              const outerCount = count - 1;
+              const angle = -Math.PI / 2 + ((idx - 1) * 2 * Math.PI) / outerCount;
+              leftPct = 50 + Math.cos(angle) * 32;
+              topPct = 50 + Math.sin(angle) * 32;
+              sizePct = 24;
+            }
+          }
+
+          let plateEl = layer.querySelector(`[data-plate-id="${id}"]`);
+          if (!plateEl) {
+            plateEl = document.createElement('div');
+            plateEl.className = 'table-placed-plate';
+            plateEl.dataset.plateId = id;
+            plateEl.innerHTML = `
+              <div class="w-full h-full rounded-full overflow-hidden bg-espresso relative">
+                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/180x180/5C090C/F4CA4B?text=Dish'"/>
+              </div>
+              <span class="plate-qty-badge absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-crimson border-2 border-gold text-white font-display text-[11px] font-bold flex items-center justify-center shadow-md"></span>
+            `;
+            // Clicking a plate on the wooden table lets you quickly remove 1 or inspect
+            plateEl.title = `${item.name} (×${qty})`;
+            layer.appendChild(plateEl);
+            requestAnimationFrame(() => plateEl.classList.add('is-visible'));
+          }
+
+          plateEl.style.left = leftPct + '%';
+          plateEl.style.top = topPct + '%';
+          plateEl.style.width = sizePct + '%';
+          plateEl.style.height = sizePct + '%';
+
+          const badge = plateEl.querySelector('.plate-qty-badge');
+          if (badge) {
+            badge.textContent = `×${qty}`;
+            badge.style.display = qty > 1 ? 'flex' : 'none';
+          }
+        });
+      }
+
+      // Render Receipt Summary + Sync Native WhatsApp Redirect Links (ZERO phone number exposed!)
+      function renderReceiptAndWhatsAppLinks() {
+        const listEl = document.getElementById('receipt-items-list');
+        const countPill = document.getElementById('receipt-count-pill');
+        const totalEl = document.getElementById('receipt-total-price');
+        const navBadge = document.getElementById('nav-cart-badge');
+        const mobileDock = document.getElementById('mobile-order-dock');
+        const mobileCount = document.getElementById('mobile-dock-count');
+        const mobileTotal = document.getElementById('mobile-dock-total');
+
+        const entries = Object.entries(cart);
+        let totalQty = 0;
+        let totalAmount = 0;
+        const orderLines = [];
+
+        if (entries.length === 0) {
+          if (listEl) {
+            listEl.innerHTML = `
+              <div class="py-6 text-center text-espresso/50 text-xs">
+                No dishes added yet.<br/>Tap <strong class="text-crimson">+ Add</strong> on any dish to build your table!
+              </div>
+            `;
+          }
+        } else {
+          if (listEl) {
+            listEl.innerHTML = entries.map(([id, qty]) => {
+              const item = ALL_MENU_ITEMS.find((d) => d.id === id);
+              if (!item) return '';
+              const lineTotal = item.price * qty;
+              totalQty += qty;
+              totalAmount += lineTotal;
+              orderLines.push(`• ${qty}x ${item.name} — ₹${lineTotal}`);
+              return `
+                <div class="flex items-center justify-between gap-2 text-xs sm:text-sm py-1.5 border-b border-espresso/5 last:border-0">
+                  <div class="min-w-0">
+                    <span class="font-bold text-crimson mr-1">${qty}×</span>
+                    <span class="font-semibold text-espresso truncate">${item.name}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-display font-bold text-espresso">₹${lineTotal}</span>
+                    <button type="button" data-rm-id="${id}" aria-label="Remove ${item.name}" class="w-5 h-5 rounded-full bg-espresso/10 hover:bg-crimson hover:text-white text-[10px] font-bold flex items-center justify-center transition">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-rm-id]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-rm-id');
+                delete cart[id];
+                renderTableMenu();
+                renderWoodenTablePlates();
+                renderReceiptAndWhatsAppLinks();
+                syncHeroAddButton();
+              });
+            });
+          }
+        }
+
+        if (countPill) countPill.textContent = `${totalQty} ${totalQty === 1 ? 'ITEM' : 'ITEMS'}`;
+        if (totalEl) totalEl.textContent = `₹${totalAmount.toLocaleString('en-IN')}`;
+
+        // Navbar Cart Badge
+        if (navBadge) {
+          if (totalQty > 0) {
+            navBadge.textContent = totalQty;
+            navBadge.classList.remove('hidden');
+            navBadge.classList.add('inline-flex');
+          } else {
+            navBadge.classList.add('hidden');
+            navBadge.classList.remove('inline-flex');
+          }
+        }
+
+        // Mobile Sticky Bottom Dock
+        if (mobileDock) {
+          if (totalQty > 0) {
+            mobileDock.classList.remove('translate-y-28');
+            mobileDock.classList.add('translate-y-0');
+          } else {
+            mobileDock.classList.add('translate-y-28');
+            mobileDock.classList.remove('translate-y-0');
+          }
+        }
+        if (mobileCount) mobileCount.textContent = `${totalQty} ${totalQty === 1 ? 'DISH' : 'DISHES'} ON TABLE`;
+        if (mobileTotal) mobileTotal.textContent = `₹${totalAmount.toLocaleString('en-IN')}`;
+
+        // Build Live Encoded WhatsApp Redirect URL
+        const nameVal = (document.getElementById('order-name')?.value || '').trim();
+        const addrVal = (document.getElementById('order-address')?.value || '').trim();
+
+        let message = '';
+        if (orderLines.length > 0) {
+          message =
+            `🔥 *New Order — Bhavi's Cloud*\n\n` +
+            `*My Table:*\n${orderLines.join('\n')}\n\n` +
+            `*Total:* ₹${totalAmount}\n` +
+            `*Spice Level:* ${selectedSpice}` +
+            (nameVal ? `\n*Name:* ${nameVal}` : '') +
+            (addrVal ? `\n*Delivery Area:* ${addrVal}` : '') +
+            `\n\nPlease confirm my order!`;
+        } else {
+          message =
+            `🔥 Hi Bhavi's Cloud! I'd like to place an order` +
+            (nameVal ? ` (Name: ${nameVal})` : '') +
+            (addrVal ? ` — Area: ${addrVal}` : '') +
+            `. Could you share today's specials?`;
+        }
+
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+        const mainWaBtn = document.getElementById('whatsappOrderLink');
+        const mobileWaBtn = document.getElementById('mobileWhatsappOrderLink');
+        if (mainWaBtn) mainWaBtn.setAttribute('href', waUrl);
+        if (mobileWaBtn) mobileWaBtn.setAttribute('href', waUrl);
+      }
+
+      // Bind Table Filters, Order Inputs & Spice Selector
+      function initTableBuilderEvents() {
+        document.querySelectorAll('.cat-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeFilterCat = btn.getAttribute('data-cat');
+            document.querySelectorAll('.cat-tab').forEach((b) => {
+              b.className = 'cat-tab px-4 py-2 rounded-full bg-white text-espresso/80 border border-espresso/15 hover:border-crimson font-display text-xs tracking-[0.16em] uppercase shrink-0 transition';
+            });
+            btn.className = 'cat-tab active px-4 py-2 rounded-full bg-crimson text-white font-display text-xs tracking-[0.16em] uppercase shrink-0 transition';
+            renderTableMenu();
+          });
+        });
+
+        document.querySelectorAll('.spice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedSpice = btn.getAttribute('data-spice');
+            document.querySelectorAll('.spice-btn').forEach((b) => {
+              b.className = 'spice-btn py-1.5 rounded-lg text-xs font-bold border border-espresso/15 text-espresso/75 bg-cream/50 transition';
+            });
+            btn.className = 'spice-btn active py-1.5 rounded-lg text-xs font-bold border border-crimson bg-crimson text-white transition';
+            renderReceiptAndWhatsAppLinks();
+          });
+        });
+
+        ['order-name', 'order-address'].forEach((id) => {
+          const input = document.getElementById(id);
+          if (input) input.addEventListener('input', renderReceiptAndWhatsAppLinks);
+        });
+      }
+
+      /* =======================================================================
+         7. BEFORE / AFTER HYGIENE SLIDER (SMOOTH DRAG + EDGE-FADE BADGES)
+         ======================================================================= */
+      function initHygieneSlider() {
+        const container = document.getElementById('hygiene-compare');
+        const afterLayer = document.getElementById('compare-after-layer');
+        const divider = document.getElementById('compare-divider');
+        const handle = document.getElementById('compare-handle');
+        const badgeBefore = document.getElementById('badge-before');
+        const badgeAfter = document.getElementById('badge-after');
+        if (!container || !afterLayer || !divider || !handle) return;
+
+        let isDragging = false;
+
+        function setPositionFromClientX(clientX) {
+          const rect = container.getBoundingClientRect();
+          const pct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+          afterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+          divider.style.left = pct + '%';
+          handle.style.left = pct + '%';
+
+          // Fade respective label smoothly if slider is pushed completely to its edge
+          if (badgeBefore) badgeBefore.style.opacity = pct < 22 ? '0.2' : '1';
+          if (badgeAfter) badgeAfter.style.opacity = pct > 78 ? '0.2' : '1';
+        }
+
+        container.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          container.setPointerCapture(e.pointerId);
+          setPositionFromClientX(e.clientX);
+        });
+
+        container.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          setPositionFromClientX(e.clientX);
+        });
+
+        container.addEventListener('pointerup', () => { isDragging = false; });
+        container.addEventListener('pointercancel', () => { isDragging = false; });
+      }
+
+      /* =======================================================================
+         8. SAFE CLIPBOARD COPY BUTTON (Iframe-Safe Fallback)
+         ======================================================================= */
+      function initCopyPhone() {
+        const btn = document.getElementById('copy-phone-btn');
+        const label = document.getElementById('copy-phone-label');
+        if (!btn) return;
+
+        btn.addEventListener('click', () => {
+          const phoneText = '+91 81472 99429';
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = phoneText;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            if (label) label.textContent = 'Copied +91 81472 99429!';
+            showToast('Phone number copied to clipboard');
+            setTimeout(() => {
+              if (label) label.textContent = 'Copy Phone Number';
+            }, 2200);
+          } catch (err) {
+            showToast('Phone: +91 81472 99429');
+          }
+        });
+      }
+
+      /* =======================================================================
+         9. BOOTSTRAP EVERYTHING ON WINDOW LOAD
+         ======================================================================= */
+      window.addEventListener('load', () => {
+        try {
+          initIntroSplash();
+          initCustomCursor();
+          buildHeroPlatter();
+          initHeroInteractions();
+          initTableBuilderEvents();
+          renderTableMenu();
+          renderWoodenTablePlates();
+          renderReceiptAndWhatsAppLinks();
+          initHygieneSlider();
+          initCopyPhone();
+
+          // Start 60fps damped scroll/zoom/spin animation loop
+          requestAnimationFrame(animateHeroLoop);
+
+          // Recalculate turntable layout cleanly on resize or orientation change
+          window.addEventListener('resize', () => {
+            layoutPlatterMetrics();
+          }, { passive: true });
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
